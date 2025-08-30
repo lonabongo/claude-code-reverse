@@ -84,11 +84,42 @@ ${code}
     insight += `\n  <insight_from_${chunk}>
 ${text}
   </insight_from_${chunk}>\n`;
-    final = text;
   }
 
+  console.log("Generating final answer...");
+
+  const finalPrompt = `Based on the analysis of multiple code fragments, please provide a comprehensive and detailed answer to the following question. Integrate the insights from all fragments into a single, coherent response.
+
+The original question was:
+<focus_question>
+${QUESTION}
+</focus_question>
+
+Here are the insights gathered from different code fragments:
+<insight_from_other_code_fragment>
+${insight}
+</insight_from_other_code_fragment>
+
+Please synthesize this information and provide a final answer.
+`;
+
+  const { text: finalAnswer } = await generateText({
+    model: google("gemini-2.0-flash"),
+    messages: [
+      {
+        role: "system",
+        content: prompts.system,
+      },
+      {
+        role: "user",
+        content: finalPrompt,
+      },
+    ],
+    maxRetries: 5,
+  });
+
   console.log(`=== Answer ===\n`);
-  console.log(marked.parse(final));
+  console.log(marked.parse(finalAnswer));
 
   rl.close();
 })();
